@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>จดหมายของเรา 💙</title>
+  <style>
+    :root{
+      --blue:#2F80ED;
+      --blue2:#6EC1FF;
+      --bg:#0b1220;
+      --card: rgba(255,255,255,.88);
+      --card2: rgba(255,255,255,.72);
+      --shadow: 0 18px 55px rgba(0,0,0,.25);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color:#0b1220;
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* Background layer (user upload) */
+    .bg{
+      position:fixed; inset:0;
+      background:
+        radial-gradient(1000px 700px at 20% 10%, rgba(110,193,255,.25), transparent 55%),
+        radial-gradient(900px 650px at 80% 30%, rgba(47,128,237,.25), transparent 55%),
+        linear-gradient(180deg, #0b1220, #08101d 60%, #050a12);
+      z-index:-3;
+    }
+    .bgimg{
+      position:fixed; inset:-20px;
+      background-size:cover;
+      background-position:center;
+      filter: blur(10px) saturate(1.1);
+      transform: scale(1.08);
+      opacity:.55;
+      z-index:-2;
+      display:none;
+    }
+    .glass{
+      position:fixed; inset:0;
+      background: linear-gradient(180deg, rgba(11,18,32,.25), rgba(11,18,32,.55));
+      z-index:-1;
+    }
+
+    /* Layout */
+    .wrap{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+    }
+    .card{
+      width:min(420px, 92vw);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.35);
+    }
+    .topbar{
+      padding:14px 16px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      background: linear-gradient(90deg, rgba(47,128,237,.15), rgba(110,193,255,.08));
+      border-bottom:1px solid rgba(0,0,0,.06);
+    }
+    .brand{
+      display:flex; flex-direction:column; gap:2px;
+      line-height:1.1;
+    }
+    .brand b{color:var(--blue); font-size:14px;}
+    .brand span{font-size:12px; opacity:.7}
+    .tools{
+      display:flex; gap:8px; align-items:center;
+    }
+    .btn{
+      appearance:none;
+      border:0;
+      padding:10px 12px;
+      border-radius: 12px;
+      background: var(--blue);
+      color:white;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow: 0 10px 20px rgba(47,128,237,.25);
+      transition: transform .08s ease, filter .15s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active{ transform: translateY(1px) scale(.99); }
+    .btn.secondary{
+      background: rgba(11,18,32,.08);
+      color:#0b1220;
+      box-shadow:none;
+      border:1px solid rgba(0,0,0,.08);
+      font-weight:700;
+    }
+    .btn.ghost{
+      background: transparent;
+      border:1px solid rgba(47,128,237,.35);
+      color: var(--blue);
+      box-shadow:none;
+    }
+    .content{
+      padding:16px;
+    }
+
+    /* Cover */
+    .cover{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      align-items:center;
+      text-align:center;
+      padding:18px 8px 6px;
+    }
+    .envelope{
+      width: 180px;
+      height: 120px;
+      position:relative;
+      border-radius:16px;
+      background: linear-gradient(135deg, rgba(47,128,237,.18), rgba(110,193,255,.15));
+      border:1px solid rgba(47,128,237,.25);
+      box-shadow: 0 16px 40px rgba(0,0,0,.12);
+      overflow:hidden;
+    }
+    .envelope:before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.35), transparent 50%),
+        radial-gradient(90px 60px at 50% 30%, rgba(47,128,237,.18), transparent 60%);
+      opacity:.9;
+    }
+    .flap{
+      position:absolute;
+      left:0; right:0; top:-10px;
+      height:70px;
+      background: linear-gradient(135deg, rgba(47,128,237,.25), rgba(110,193,255,.18));
+      transform: rotate(0deg);
+      clip-path: polygon(0 0, 100% 0, 50% 80%);
+      border-bottom:1px solid rgba(47,128,237,.22);
+    }
+    .seal{
+      position:absolute;
+      left:50%; top:58%;
+      transform: translate(-50%,-50%);
+      width:46px; height:46px;
+      border-radius:999px;
+      background: white;
+      border: 2px solid rgba(47,128,237,.45);
+      display:grid; place-items:center;
+      font-size:20px;
+      box-shadow: 0 10px 20px rgba(0,0,0,.12);
+    }
+    .hint{
+      font-size:13px;
+      opacity:.75;
+      line-height:1.45;
+    }
+
+    /* Slides */
+    .stage{
+      position:relative;
+      height: 520px;
+      max-height: 70vh;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .slide{
+      flex:1;
+      background: var(--card2);
+      border-radius: 16px;
+      border:1px solid rgba(0,0,0,.06);
+      overflow:hidden;
+      position:relative;
+    }
+    .slideInner{
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      padding:14px;
+      opacity:0;
+      transform: translateX(10px);
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .slideInner.active{
+      opacity:1;
+      transform: translateX(0);
+    }
+    .photo{
+      width:100%;
+      height: 320px;
+      border-radius: 14px;
+      background: rgba(47,128,237,.08);
+      border:1px dashed rgba(47,128,237,.35);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:12px;
+      color: rgba(11,18,32,.7);
+      overflow:hidden;
+      position:relative;
+    }
+    .photo img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      border-radius: 14px;
+      display:none;
+    }
+    .photo .phText{
+      font-size:13px;
+      line-height:1.4;
+    }
+
+    .caption{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .caption h2{
+      margin:0;
+      font-size:18px;
+      color: var(--blue);
+    }
+    .caption p{
+      margin:0;
+      font-size:14px;
+      opacity:.85;
+      line-height:1.55;
+    }
+
+    .nav{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-top:10px;
+    }
+    .progress{
+      font-size:13px;
+      opacity:.75;
+    }
+
+    /* Final question buttons */
+    .choiceRow{
+      display:flex;
+      gap:10px;
+      margin-top:10px;
+      justify-content:center;
+      position:relative;
+      padding-bottom:6px;
+    }
+    .btnYes{
+      background: linear-gradient(135deg, var(--blue), var(--blue2));
+    }
+    .btnNo{
+      background: rgba(11,18,32,.08);
+      color:#0b1220;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow:none;
+      position:relative;
+    }
+
+    /* After yes screen */
+    .success{
+      display:none;
+      text-align:center;
+      padding:20px 10px 8px;
+    }
+    .success h2{ margin:0 0 8px; color: var(--blue); }
+    .heart{
+      font-size:42px;
+      animation: pop .9s ease-in-out infinite alternate;
+      display:inline-block;
+      margin:6px 0 10px;
+    }
+    @keyframes pop { from{ transform:scale(1);} to{ transform:scale(1.12);} }
+
+    /* Small */
+    @media (max-height: 720px){
+      .stage{ height: 480px; }
+      .photo{ height: 290px; }
+    }
+    @media (max-height: 640px){
+      .stage{ height: 440px; }
+      .photo{ height: 250px; }
+    }
+
+    input[type="file"]{ display:none; }
+    label.fileBtn{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      background: rgba(47,128,237,.10);
+      border:1px solid rgba(47,128,237,.25);
+      color: var(--blue);
+      font-weight:800;
+      font-size:13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="bgimg" id="bgimg"></div>
+  <div class="glass"></div>
+
+  <div class="wrap">
+    <div class="card" id="app">
+      <div class="topbar">
+        <div class="brand">
+          <b>Blue Letter 💙</b>
+          <span>เปิดอ่านทีละหน้า</span>
+        </div>
+        <div class="tools">
+          <label class="fileBtn" title="เลือกรูปพื้นหลังทั้งเว็บ">
+            🖼️ พื้นหลัง
+            <input id="bgUpload" type="file" accept="image/*" />
+          </label>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- COVER -->
+        <div id="cover" class="cover">
+          <div class="envelope" aria-hidden="true">
+            <div class="flap"></div>
+            <div class="seal">💌</div>
+          </div>
+          <div>
+            <div style="font-weight:900;font-size:18px;color:var(--blue);">มีจดหมายถึงเธอ</div>
+            <div class="hint">กด “เปิดจดหมาย” แล้วเลื่อนไปทีละหน้า<br/>สุดท้ายมีคำถามเล็ก ๆ น่ารัก ๆ นะ 🙂</div>
+          </div>
+
+          <button class="btn" id="openBtn">เปิดจดหมาย</button>
+
+          <div class="hint" style="margin-top:6px;">
+            Tip: คุณสามารถใส่รูปคู่ในแต่ละสไลด์ได้ (กดปุ่ม “เลือกรูปสไลด์” ในแต่ละหน้า)
+          </div>
+        </div>
+
+        <!-- SLIDES -->
+        <div id="slides" style="display:none;">
+          <div class="stage">
+            <div class="slide">
+              <!-- Slide 1 -->
+              <div class="slideInner" id="s1">
+                <div class="photo" id="photo1">
+                  <img id="img1" alt="รูปสไลด์ 1" />
+                  <div class="phText" id="phText1">
+                    <b>สไลด์ 1</b><br/>
+                    กด “เลือกรูปสไลด์” เพื่อใส่รูปคู่น่ารัก ๆ
+                  </div>
+                </div>
+                <div class="caption">
+                  <h2>หน้า 1</h2>
+                  <p>ใส่ข้อความหวาน ๆ ตรงนี้ได้ทีหลัง หรือปล่อยว่างก็ได้ 💙</p>
+                </div>
+                <label class="fileBtn" style="justify-content:center;">
+                  📷 เลือกรูปสไลด์
+                  <input id="up1" type="file" accept="image/*" />
+                </label>
+              </div>
+
+              <!-- Slide 2 -->
+              <div class="slideInner" id="s2">
+                <div class="photo" id="photo2">
+                  <img id="img2" alt="รูปสไลด์ 2" />
+                  <div class="phText" id="phText2">
+                    <b>สไลด์ 2</b><br/>
+                    ใส่รูปคู่รูปที่ชอบที่สุดก็ได้ 🙂
+                  </div>
+                </div>
+                <div class="caption">
+                  <h2>หน้า 2</h2>
+                  <p>ถ้าอยากใส่ข้อความ: “ตั้งแต่มีเธอ…” ก็ใส่ได้ตรงนี้เลย</p>
+                </div>
+                <label class="fileBtn" style="justify-content:center;">
+                  📷 เลือกรูปสไลด์
+                  <input id="up2" type="file" accept="image/*" />
+                </label>
+              </div>
+
+              <!-- Slide 3 (Final) -->
+              <div class="slideInner" id="s3">
+                <div class="photo" id="photo3">
+                  <img id="img3" alt="รูปสไลด์ 3" />
+                  <div class="phText" id="phText3">
+                    <b>สไลด์ 3</b><br/>
+                    ใส่รูปคู่หรือรูปโมเมนต์พิเศษ แล้วไปคำถามสุดท้ายกัน!
+                  </div>
+                </div>
+                <div class="caption">
+                  <h2>หน้า 3</h2>
+                  <p style="font-weight:900;">เป็นแฟนกับเราได้ไหม 🥺💙</p>
+                </div>
+
+                <label class="fileBtn" style="justify-content:center;">
+                  📷 เลือกรูปสไลด์
+                  <input id="up3" type="file" accept="image/*" />
+                </label>
+
+                <div class="choiceRow" id="choiceRow">
+                  <button class="btn btnYes" id="yesBtn">ตกลง 💙</button>
+                  <button class="btn btnNo" id="noBtn">ไม่ตกลง 🙈</button>
+                </div>
+
+                <div class="hint" style="text-align:center;">
+                  *ปุ่มไม่ตกลงอาจจะ “ขี้เล่น” นิดนึง 😄
+                </div>
+              </div>
+            </div>
+
+            <!-- Success screen -->
+            <div class="success" id="success">
+              <div class="heart">💙</div>
+              <h2>เย้! ขอบคุณนะ :)</h2>
+              <div class="hint">กดปุ่มด้านล่างเพื่อไปที่ LINE</div>
+              <button class="btn" id="lineBtn">ไปที่ LINE</button>
+              <div style="height:10px"></div>
+              <button class="btn secondary" id="restartBtn">อ่านใหม่อีกครั้ง</button>
+            </div>
+
+            <div class="nav" id="nav">
+              <button class="btn secondary" id="backBtn">ย้อนกลับ</button>
+              <div class="progress" id="prog">1/3</div>
+              <button class="btn" id="nextBtn">ถัดไป</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ✅ เปลี่ยนลิงก์ LINE ตรงนี้
+  // ตัวอย่าง:
+  // 1) LINE Official Account: https://lin.ee/xxxxxx
+  // 2) เปิดแชทกับไอดี: https://line.me/R/ti/p/@yourid  (สำหรับ OA)
+  // 3) ถ้าเป็น user ID/เบอร์ อาจใช้รูปแบบอื่นตามที่คุณมี
+  const LINE_URL = "https://lin.ee/PUT_YOUR_LINE_LINK_HERE";
+
+  const cover = document.getElementById("cover");
+  const slides = document.getElementById("slides");
+
+  const openBtn = document.getElementById("openBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const backBtn = document.getElementById("backBtn");
+  const prog = document.getElementById("prog");
+  const nav = document.getElementById("nav");
+
+  const success = document.getElementById("success");
+  const lineBtn = document.getElementById("lineBtn");
+  const restartBtn = document.getElementById("restartBtn");
+
+  const slideEls = [
+    document.getElementById("s1"),
+    document.getElementById("s2"),
+    document.getElementById("s3")
+  ];
+  let idx = 0;
+
+  function showSlide(i){
+    idx = Math.max(0, Math.min(slideEls.length-1, i));
+    slideEls.forEach((el, k) => el.classList.toggle("active", k === idx));
+    prog.textContent = `${idx+1}/${slideEls.length}`;
+
+    backBtn.disabled = idx === 0;
+    backBtn.style.opacity = idx === 0 ? .5 : 1;
+
+    // 마지막สไลด์: ปุ่มถัดไปเปลี่ยนเป็น "จบ"
+    nextBtn.textContent = (idx === slideEls.length-1) ? "จบ" : "ถัดไป";
+
+    // ซ่อน success เมื่อกลับมาอ่าน
+    success.style.display = "none";
+    nav.style.display = "flex";
+  }
+
+  openBtn.addEventListener("click", () => {
+    cover.style.display = "none";
+    slides.style.display = "block";
+    showSlide(0);
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (idx === slideEls.length-1){
+      // จบ -> เลื่อนลงไปที่ปุ่ม (มือถือ) หรือทำอะไรได้
+      // ที่นี่เลือก: สั่นการ์ดเล็กน้อย
+      const app = document.getElementById("app");
+      app.animate(
+        [{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],
+        {duration:240, easing:"ease-out"}
+      );
+      return;
+    }
+    showSlide(idx+1);
+  });
+
+  backBtn.addEventListener("click", () => showSlide(idx-1));
+
+  // Background upload
+  const bgUpload = document.getElementById("bgUpload");
+  const bgimg = document.getElementById("bgimg");
+  bgUpload.addEventListener("change", (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    bgimg.style.backgroundImage = `url('${url}')`;
+    bgimg.style.display = "block";
+  });
+
+  // Slide photo uploads
+  function bindPhotoUpload(inputId, imgId, phTextId){
+    const input = document.getElementById(inputId);
+    const img = document.getElementById(imgId);
+    const phText = document.getElementById(phTextId);
+    input.addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      img.src = url;
+      img.style.display = "block";
+      phText.style.display = "none";
+    });
+  }
+  bindPhotoUpload("up1","img1","phText1");
+  bindPhotoUpload("up2","img2","phText2");
+  bindPhotoUpload("up3","img3","phText3");
+
+  // Yes / No
+  const yesBtn = document.getElementById("yesBtn");
+  const noBtn = document.getElementById("noBtn");
+  const choiceRow = document.getElementById("choiceRow");
+
+  yesBtn.addEventListener("click", () => {
+    // แสดงหน้าขอบคุณ + ปุ่มไป LINE
+    nav.style.display = "none";
+    success.style.display = "block";
+
+    // เอฟเฟกต์เล็กๆ
+    success.animate(
+      [{opacity:0, transform:"translateY(10px)"},{opacity:1, transform:"translateY(0)"}],
+      {duration:240, easing:"ease-out"}
+    );
+  });
+
+  lineBtn.addEventListener("click", () => {
+    window.open(LINE_URL, "_blank");
+  });
+
+  restartBtn.addEventListener("click", () => {
+    showSlide(0);
+  });
+
+  // "No" button runs away (mobile-friendly)
+  function moveNoButton(){
+    const container = choiceRow.getBoundingClientRect();
+    const btn = noBtn.getBoundingClientRect();
+
+    // คำนวณตำแหน่งสุ่มภายในแถวปุ่ม ไม่หลุดขอบ
+    const maxX = container.width - btn.width;
+    const maxY = 18; // ขยับขึ้นลงเล็กน้อยพอ
+    const x = Math.max(0, Math.min(maxX, Math.random() * maxX));
+    const y = (Math.random() * maxY) - (maxY/2);
+
+    noBtn.style.position = "absolute";
+    noBtn.style.left = `${x}px`;
+    noBtn.style.top = `${y}px`;
+
+    // สั่นเล็กๆ ให้ดูขี้เล่น
+    noBtn.animate(
+      [{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],
+      {duration:180, easing:"ease-out"}
+    );
+  }
+
+  // หนีเมื่อเข้าใกล้ (pointer) และบนมือถือ (touch)
+  noBtn.addEventListener("pointerenter", moveNoButton);
+  noBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); moveNoButton(); });
+  choiceRow.addEventListener("pointermove", (e) => {
+    // ถ้า pointer เข้าใกล้ปุ่มในระยะหนึ่ง ให้หนี
+    const b = noBtn.getBoundingClientRect();
+    const dx = Math.abs(e.clientX - (b.left + b.width/2));
+    const dy = Math.abs(e.clientY - (b.top + b.height/2));
+    if (dx < 70 && dy < 45) moveNoButton();
+  });
+
+  // Start
+  showSlide(0);
+</script>
+</body>
+</html>
